@@ -1,6 +1,6 @@
-const CACHE='dawa-v1';
+const CACHE='dawa-v2';
 const SHELL=[
-  './','./index.html','./style.css?v=1','./app.js?v=1','./manifest.json',
+  './','./index.html','./style.css?v=2','./app.js?v=2','./manifest.json',
   './img/icon-192.png','./img/icon-512.png',
   './fonts/cairo-400.woff2','./fonts/cairo-700.woff2'
 ];
@@ -12,5 +12,9 @@ self.addEventListener('activate',e=>{
 });
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>hit||fetch(e.request)));
+  if(e.request.mode==='navigate'){
+    e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp));return r;}).catch(()=>caches.match('./index.html')));
+    return;
+  }
+  e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request)));
 });

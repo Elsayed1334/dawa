@@ -145,3 +145,22 @@ body{
 .alarm-title{font-size:1.6rem;font-weight:700;color:#b45309;margin-top:6px}
 .alarm-med{font-size:2rem;font-weight:700;color:#0f766e;margin-top:8px}
 .alarm-note{font-size:1.15rem;color:#5b7672;margin:4px 0 10px}
+
+/* v2: مواعيد وروشتات */
+.type-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.type-chip{background:#eef4f3;color:#0f5e57;border:2px solid #bfe0db;border-radius:24px;padding:8px 14px;font-family:inherit;font-size:0.95rem;font-weight:700;cursor:pointer}
+.type-chip.active{background:#0f766e;color:#fff;border-color:#0f766e}
+.two-col{display:flex;gap:10px}
+.two-col .field{flex:1}
+.appt-head{font-size:1.1rem;font-weight:700;color:#0f5e57;margin:16px 0 8px}
+.appt-type{display:flex;justify-content:space-between;align-items:center;font-size:0.95rem;font-weight:700;color:#0f5e57;margin-bottom:6px}
+.appt-cd{background:#fde68a;color:#92400e;border-radius:14px;padding:3px 10px;font-size:0.85rem;font-weight:700}
+.med-card.past{opacity:0.55}
+.rec-card{display:flex;gap:12px;align-items:flex-start}
+.rec-thumb{width:88px;height:88px;object-fit:cover;border-radius:14px;cursor:pointer;flex-shrink:0;border:2px solid #d3e8e4}
+.rec-body{flex:1;min-width:0}
+.photo-preview{margin-top:10px}
+.photo-preview img{max-width:100%;max-height:260px;border-radius:14px;border:2px solid #bfe0db}
+.viewer-box{background:#fff;border-radius:24px;padding:14px;width:100%;max-width:420px;text-align:center}
+.viewer-box img{max-width:100%;max-height:65vh;border-radius:14px}
+.viewer-title{font-weight:700;color:#12403b;margin:10px 0}

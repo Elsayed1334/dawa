@@ -2,16 +2,25 @@
 /* منبه دواء — منطق التطبيق. الجدولة الحقيقية بتتم أصليًا في الـ APK عبر Android Bridge،
    وعلى الويب (المعاينة) في منبه احتياطي طالما الصفحة مفتوحة. */
 
-const LS_MEDS='dawa_meds', LS_LOG='dawa_log';
+const LS_MEDS='dawa_meds', LS_LOG='dawa_log', LS_APPTS='dawa_appts', LS_RECS='dawa_recs';
 const hasNative = typeof window.Android!=='undefined' && typeof window.Android.syncAlarms==='function';
 
 let meds=load(LS_MEDS,[]);
 let log=load(LS_LOG,[]);
+let appts=load(LS_APPTS,[]);
+let recs=load(LS_RECS,[]);
 let editingId=null;
 let webSnoozes={}; // doseId -> timestamp لغاية امتى اتأجل
 
 function load(k,d){ try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;} }
-function save(){ localStorage.setItem(LS_MEDS,JSON.stringify(meds)); localStorage.setItem(LS_LOG,JSON.stringify(log)); }
+function save(){
+  try{
+    localStorage.setItem(LS_MEDS,JSON.stringify(meds));
+    localStorage.setItem(LS_LOG,JSON.stringify(log));
+    localStorage.setItem(LS_APPTS,JSON.stringify(appts));
+    localStorage.setItem(LS_RECS,JSON.stringify(recs));
+  }catch(e){ alert('مساحة التخزين امتلأت — امسح صور قديمة من تبويب روشتات'); }
+}
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function doseId(med,t){ return med.id+'@'+t; }
 function todayStr(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -116,13 +125,15 @@ function autoMiss(){
 
 /* ---------- العرض ---------- */
 const $=s=>document.querySelector(s);
-const views={home:'#view-home',meds:'#view-meds',form:'#view-form',log:'#view-log'};
+const views={home:'#view-home',meds:'#view-meds',form:'#view-form',log:'#view-log',appts:'#view-appts',apptform:'#view-apptform',recs:'#view-recs',recform:'#view-recform'};
 function show(v){
   Object.entries(views).forEach(([k,sel])=>{$(sel).hidden=k!==v;});
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
   if(v==='log')renderLog();
   if(v==='meds')renderMeds();
   if(v==='home')renderHome();
+  if(v==='appts')renderAppts();
+  if(v==='recs')renderRecs();
 }
 
 function renderHome(){
@@ -345,6 +356,143 @@ $('#webLaterBtn').addEventListener('click',()=>{
   webSnoozes[key]=Date.now()+10*60000;
   $('#webAlarm').hidden=true;
 });
+
+/* ---------- المواعيد (دكتور/تحليل/أشعة) ---------- */
+const APPT_TYPES={doctor:'👨‍⚕️ دكتور',lab:'🧪 تحليل',rad:'🩻 أشعة'};
+let apptEditing=null, apptType='doctor';
+function apptTs(a){ return new Date(a.date+'T'+(a.time||'09:00')).getTime(); }
+function openApptForm(ap){
+  apptEditing=ap?ap.id:null;
+  apptType=ap?ap.type:'doctor';
+  $('#apptFormTitle').textContent=ap?'تعديل موعد':'موعد جديد';
+  document.querySelectorAll('#apptTypes .type-chip').forEach(c=>c.classList.toggle('active',c.dataset.t===apptType));
+  $('#aTitle').value=ap?ap.title:'';
+  $('#aPlace').value=ap?(ap.place||''):'';
+  $('#aDate').value=ap?ap.date:todayStr();
+  $('#aTime').value=ap?(ap.time||''):'';
+  $('#aNote').value=ap?(ap.note||''):'';
+  show('apptform');
+}
+function saveAppt(){
+  const title=$('#aTitle').value.trim();
+  const date=$('#aDate').value;
+  if(!title){ alert('اكتب اسم الموعد الأول'); return; }
+  if(!date){ alert('اختار تاريخ الموعد'); return; }
+  const rec={id:apptEditing||uid(),type:apptType,title,place:$('#aPlace').value.trim(),date,time:$('#aTime').value||'09:00',note:$('#aNote').value.trim()};
+  if(apptEditing){ const i=appts.findIndex(x=>x.id===apptEditing); if(i>=0)appts[i]=rec; }
+  else appts.push(rec);
+  save(); apptEditing=null; show('appts');
+}
+function fmtDateAr(ds){
+  const d=new Date(ds+'T12:00:00');
+  return d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+}
+function apptCountdown(ts){
+  const diff=ts-Date.now();
+  if(diff<0) return 'فات';
+  const days=Math.floor(diff/86400000);
+  if(days>=2) return 'باقي '+days+' يوم';
+  if(days===1) return 'باقي يوم';
+  const h=Math.floor(diff/3600000);
+  if(h>=1) return 'باقي '+h+' ساعة';
+  return 'باقي '+Math.max(1,Math.ceil(diff/60000))+' دقيقة';
+}
+function renderAppts(){
+  const el=$('#apptsList');
+  if(!appts.length){ el.innerHTML='<div class="empty-log">مفيش مواعيد لسه.<br>دوس «ضيف موعد جديد» وسجّل أول موعد.</div>'; return; }
+  const now=Date.now();
+  const sorted=[...appts].sort((x,y)=>apptTs(x)-apptTs(y));
+  const up=sorted.filter(a=>apptTs(a)>=now-3600000);
+  const past=sorted.filter(a=>apptTs(a)<now-3600000).reverse();
+  const card=(a,isPast)=>{
+    const cd=isPast?'':('<span class="appt-cd">'+apptCountdown(apptTs(a))+'</span>');
+    return '<div class="med-card'+(isPast?' past':'')+'">'+
+      '<div class="appt-type">'+APPT_TYPES[a.type]+cd+'</div>'+
+      '<div class="med-name">'+esc(a.title)+'</div>'+
+      '<div class="med-note">📅 '+fmtDateAr(a.date)+' — '+fmtTime(a.time)+(a.place?'<br>📍 '+esc(a.place):'')+(a.note?'<br>'+esc(a.note):'')+'</div>'+
+      '<div class="med-actions">'+
+        '<button class="mid-btn" data-aedit="'+a.id+'">تعديل</button>'+
+        '<button class="mid-btn del" data-adel="'+a.id+'">حذف</button>'+
+      '</div></div>';
+  };
+  el.innerHTML=(up.length?'<div class="appt-head">الجاية</div>'+up.map(a=>card(a,false)).join(''):'')+
+    (past.length?'<div class="appt-head">الفاتت</div>'+past.map(a=>card(a,true)).join(''):'');
+}
+$('#addApptBtn').addEventListener('click',()=>openApptForm(null));
+$('#cancelApptBtn').addEventListener('click',()=>show('appts'));
+$('#saveApptBtn').addEventListener('click',saveAppt);
+$('#apptTypes').addEventListener('click',e=>{
+  const t=e.target.dataset&&e.target.dataset.t; if(!t)return;
+  apptType=t;
+  document.querySelectorAll('#apptTypes .type-chip').forEach(c=>c.classList.toggle('active',c.dataset.t===t));
+});
+$('#apptsList').addEventListener('click',e=>{
+  const ed=e.target.dataset&&e.target.dataset.aedit, dl=e.target.dataset&&e.target.dataset.adel;
+  if(ed){ const a=appts.find(x=>x.id===ed); if(a)openApptForm(a); }
+  if(dl){ const a=appts.find(x=>x.id===dl); if(a&&confirm('تحذف موعد «'+a.title+'»؟')){ appts=appts.filter(x=>x.id!==dl); save(); renderAppts(); } }
+});
+
+/* ---------- الروشتات والتقارير ---------- */
+const REC_TYPES={rx:'💊 روشتة',report:'📄 تقرير',lab:'🧪 تحليل',rad:'🩻 أشعة'};
+let recType='rx', recPhoto='';
+function openRecForm(){
+  recType='rx'; recPhoto='';
+  document.querySelectorAll('#recTypes .type-chip').forEach(c=>c.classList.toggle('active',c.dataset.t==='rx'));
+  $('#rTitle').value=''; $('#rDate').value=todayStr(); $('#photoPreview').innerHTML='';
+  show('recform');
+}
+function renderRecs(){
+  const el=$('#recsList');
+  if(!recs.length){ el.innerHTML='<div class="empty-log">مفيش صور محفوظة لسه.<br>صوّر روشتتك أو تقريرك وهتلاقيهم هنا.</div>'; return; }
+  el.innerHTML=[...recs].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(r=>
+    '<div class="med-card rec-card">'+
+      '<img class="rec-thumb" src="'+r.img+'" data-view="'+r.id+'" loading="lazy" alt="">'+
+      '<div class="rec-body">'+
+        '<div class="appt-type">'+REC_TYPES[r.type]+'</div>'+
+        '<div class="med-name">'+esc(r.title)+'</div>'+
+        '<div class="med-note">📅 '+fmtDateAr(r.date)+'</div>'+
+        '<div class="med-actions"><button class="mid-btn del" data-rdel="'+r.id+'">حذف</button></div>'+
+      '</div></div>'
+  ).join('');
+}
+$('#addRecBtn').addEventListener('click',openRecForm);
+$('#cancelRecBtn').addEventListener('click',()=>show('recs'));
+$('#recTypes').addEventListener('click',e=>{
+  const t=e.target.dataset&&e.target.dataset.t; if(!t)return;
+  recType=t;
+  document.querySelectorAll('#recTypes .type-chip').forEach(c=>c.classList.toggle('active',c.dataset.t===t));
+});
+$('#pickPhotoBtn').addEventListener('click',()=>$('#rPhoto').click());
+$('#rPhoto').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=1200, sc=Math.min(1,MAX/Math.max(img.width,img.height));
+      const cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*sc); cv.height=Math.round(img.height*sc);
+      cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+      recPhoto=cv.toDataURL('image/jpeg',0.72);
+      $('#photoPreview').innerHTML='<img src="'+recPhoto+'" alt="">';
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(f);
+});
+$('#saveRecBtn').addEventListener('click',()=>{
+  const title=$('#rTitle').value.trim();
+  if(!title){ alert('اكتب عنوان الصورة الأول'); return; }
+  if(!recPhoto){ alert('ضيف الصورة الأول'); return; }
+  recs.push({id:uid(),type:recType,title,date:$('#rDate').value||todayStr(),img:recPhoto});
+  save(); show('recs');
+});
+$('#recsList').addEventListener('click',e=>{
+  const vw=e.target.dataset&&e.target.dataset.view, dl=e.target.dataset&&e.target.dataset.rdel;
+  if(vw){ const r=recs.find(x=>x.id===vw); if(r){ $('#viewerImg').src=r.img; $('#viewerTitle').textContent=REC_TYPES[r.type]+' — '+r.title; $('#imgViewer').hidden=false; } }
+  if(dl){ const r=recs.find(x=>x.id===dl); if(r&&confirm('تحذف «'+r.title+'»؟')){ recs=recs.filter(x=>x.id!==dl); save(); renderRecs(); } }
+});
+$('#viewerClose').addEventListener('click',()=>{ $('#imgViewer').hidden=true; $('#viewerImg').src=''; });
 
 /* ---------- تشغيل ---------- */
 function tick(){

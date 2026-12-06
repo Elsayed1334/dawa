@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0f766e">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icon-192.png">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -53,6 +53,89 @@
     </div>
   </section>
 
+  <!-- المواعيد -->
+  <section id="view-appts" class="view" hidden>
+    <button class="big-btn add-btn" id="addApptBtn">＋ ضيف موعد جديد</button>
+    <div id="apptsList"></div>
+  </section>
+
+  <!-- إضافة / تعديل موعد -->
+  <section id="view-apptform" class="view" hidden>
+    <h2 class="section-title" id="apptFormTitle">موعد جديد</h2>
+    <div class="field">
+      <span class="field-label">نوع الموعد</span>
+      <div class="type-row" id="apptTypes">
+        <button class="type-chip active" data-t="doctor">👨‍⚕️ دكتور</button>
+        <button class="type-chip" data-t="lab">🧪 تحليل</button>
+        <button class="type-chip" data-t="rad">🩻 أشعة</button>
+      </div>
+    </div>
+    <label class="field">
+      <span class="field-label">الاسم</span>
+      <input type="text" id="aTitle" placeholder="مثال: د. أحمد — باطنة" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field-label">المكان (اختياري)</span>
+      <input type="text" id="aPlace" placeholder="مثال: عيادة النخبة" autocomplete="off">
+    </label>
+    <div class="two-col">
+      <label class="field">
+        <span class="field-label">التاريخ</span>
+        <input type="date" id="aDate">
+      </label>
+      <label class="field">
+        <span class="field-label">الساعة</span>
+        <input type="time" id="aTime">
+      </label>
+    </div>
+    <label class="field">
+      <span class="field-label">ملاحظة (اختياري)</span>
+      <input type="text" id="aNote" placeholder="مثال: صايم قبل التحليل" autocomplete="off">
+    </label>
+    <div class="form-actions">
+      <button class="big-btn primary" id="saveApptBtn">احفظ الموعد</button>
+      <button class="big-btn ghost" id="cancelApptBtn">إلغاء</button>
+    </div>
+  </section>
+
+  <!-- الروشتات والتقارير -->
+  <section id="view-recs" class="view" hidden>
+    <button class="big-btn add-btn" id="addRecBtn">📷 صوّر أو ضيف روشتة/تقرير</button>
+    <div id="recsList"></div>
+  </section>
+
+  <!-- إضافة روشتة -->
+  <section id="view-recform" class="view" hidden>
+    <h2 class="section-title">صورة جديدة</h2>
+    <div class="field">
+      <span class="field-label">النوع</span>
+      <div class="type-row" id="recTypes">
+        <button class="type-chip active" data-t="rx">💊 روشتة</button>
+        <button class="type-chip" data-t="report">📄 تقرير</button>
+        <button class="type-chip" data-t="lab">🧪 تحليل</button>
+        <button class="type-chip" data-t="rad">🩻 أشعة</button>
+      </div>
+    </div>
+    <label class="field">
+      <span class="field-label">العنوان</span>
+      <input type="text" id="rTitle" placeholder="مثال: روشتة د. أحمد" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field-label">التاريخ</span>
+      <input type="date" id="rDate">
+    </label>
+    <div class="field">
+      <span class="field-label">الصورة</span>
+      <input type="file" id="rPhoto" accept="image/*" capture="environment" style="display:none">
+      <button class="mid-btn" id="pickPhotoBtn">📷 اختار / صوّر</button>
+      <div id="photoPreview" class="photo-preview"></div>
+    </div>
+    <div class="form-actions">
+      <button class="big-btn primary" id="saveRecBtn">احفظ</button>
+      <button class="big-btn ghost" id="cancelRecBtn">إلغاء</button>
+    </div>
+  </section>
+
   <!-- السجل -->
   <section id="view-log" class="view" hidden>
     <h2 class="section-title">سجل آخر ٧ أيام</h2>
@@ -64,6 +147,8 @@
 <nav class="tabbar">
   <button class="tab active" data-view="home"><span class="tab-ico">⏰</span>الجرعات</button>
   <button class="tab" data-view="meds"><span class="tab-ico">💊</span>أدويتي</button>
+  <button class="tab" data-view="appts"><span class="tab-ico">📅</span>مواعيد</button>
+  <button class="tab" data-view="recs"><span class="tab-ico">🖼️</span>روشتات</button>
   <button class="tab" data-view="log"><span class="tab-ico">📋</span>السجل</button>
 </nav>
 
@@ -79,6 +164,15 @@
   </div>
 </div>
 
-<script src="app.js?v=1"></script>
+<!-- عارض الصور -->
+<div id="imgViewer" class="alarm-overlay" hidden>
+  <div class="viewer-box">
+    <img id="viewerImg" alt="">
+    <div class="viewer-title" id="viewerTitle"></div>
+    <button class="big-btn primary" id="viewerClose">إغلاق</button>
+  </div>
+</div>
+
+<script src="app.js?v=2"></script>
 </body>
 </html>
