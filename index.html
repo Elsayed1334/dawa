@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منبه دواء</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <h1>منبه دواء</h1>
+  <p class="subtitle" id="todayLine"></p>
+</header>
+
+<main id="app">
+
+  <!-- الرئيسية: الجرعة الجاية -->
+  <section id="view-home" class="view">
+    <div id="nextDoseCard" class="next-card"></div>
+    <h2 class="section-title">جرعات النهاردة</h2>
+    <div id="todayList" class="dose-list"></div>
+  </section>
+
+  <!-- أدويتي -->
+  <section id="view-meds" class="view" hidden>
+    <button class="big-btn add-btn" id="addMedBtn">＋ ضيف دواء جديد</button>
+    <div id="medsList" class="meds-list"></div>
+  </section>
+
+  <!-- إضافة / تعديل دواء -->
+  <section id="view-form" class="view" hidden>
+    <h2 class="section-title" id="formTitle">دواء جديد</h2>
+    <label class="field">
+      <span class="field-label">اسم الدواء</span>
+      <input type="text" id="fName" placeholder="مثال: دواء الضغط" autocomplete="off">
+    </label>
+    <label class="field">
+      <span class="field-label">ملاحظة (اختياري)</span>
+      <input type="text" id="fNote" placeholder="مثال: بعد الأكل" autocomplete="off">
+    </label>
+    <div class="field">
+      <span class="field-label">مواعيد الجرعات في اليوم</span>
+      <div id="timesWrap"></div>
+      <button class="mid-btn" id="addTimeBtn">＋ ضيف ميعاد</button>
+    </div>
+    <div class="form-actions">
+      <button class="big-btn primary" id="saveMedBtn">احفظ الدواء</button>
+      <button class="big-btn ghost" id="cancelFormBtn">إلغاء</button>
+    </div>
+  </section>
+
+  <!-- السجل -->
+  <section id="view-log" class="view" hidden>
+    <h2 class="section-title">سجل آخر ٧ أيام</h2>
+    <div id="logList"></div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="home"><span class="tab-ico">⏰</span>الجرعات</button>
+  <button class="tab" data-view="meds"><span class="tab-ico">💊</span>أدويتي</button>
+  <button class="tab" data-view="log"><span class="tab-ico">📋</span>السجل</button>
+</nav>
+
+<!-- منبه ويب (احتياطي لما الصفحة مفتوحة) -->
+<div id="webAlarm" class="alarm-overlay" hidden>
+  <div class="alarm-box">
+    <div class="alarm-bell">🔔</div>
+    <div class="alarm-title">وقت الدواء!</div>
+    <div class="alarm-med" id="webAlarmMed"></div>
+    <div class="alarm-note" id="webAlarmNote"></div>
+    <button class="big-btn primary" id="webTakenBtn">أخذت الدواء ✓</button>
+    <button class="big-btn ghost" id="webLaterBtn">لاحقًا</button>
+  </div>
+</div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
