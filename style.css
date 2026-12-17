@@ -164,3 +164,19 @@ body{
 .viewer-box{background:#fff;border-radius:24px;padding:14px;width:100%;max-width:420px;text-align:center}
 .viewer-box img{max-width:100%;max-height:65vh;border-radius:14px}
 .viewer-title{font-weight:700;color:#12403b;margin:10px 0}
+
+/* --- موبايل: تخطيط حقيقي تحت 640px --- */
+@media (max-width:640px){
+  #app{max-width:100%;padding:14px 12px 90px}
+  .topbar{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .next-card,.med-card,.dose-item,.appt-head{padding:14px 12px;border-radius:16px}
+  .med-name,.next-med,.alarm-med{font-size:17px}
+  .med-times,.dose-time{flex-wrap:wrap;gap:6px}
+  .med-time-chip{min-height:44px;display:inline-flex;align-items:center}
+  .med-actions,.form-actions,.field{flex-wrap:wrap;gap:8px}
+  .med-actions > *,.form-actions > *{flex:1 1 46%}
+  .add-btn,.big-btn,.mid-btn,.alarm-bell{min-height:44px;min-width:44px}
+  .alarm-overlay,.alarm-box{width:100%;max-width:100%;border-radius:18px;padding:18px 14px}
+  .log-day,.log-entry{padding:12px}
+  .field input,.field select,.field textarea{min-height:44px;font-size:16px}
+}
