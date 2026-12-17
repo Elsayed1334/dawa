@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dawa.itqan-ifrs.com/sitemap.xml
