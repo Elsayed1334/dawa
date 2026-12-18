@@ -204,3 +204,15 @@ img,video,iframe{max-width:100%}
   .adsx,.adsx-slot,[data-adsx-slot],[class*="ad-slot"],[class*="adslot"]{max-height:90px!important;height:90px!important}
   .adsx iframe,.adsx-slot iframe{height:90px!important;max-height:90px!important}
 }
+
+/* ===== إعلانات: حجم طبيعي بلا فراغات (الكونتينر على قد الكريات) ===== */
+html body .adsx,html body .adsx-slot,html body [data-adsx-slot]{
+  height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
+  padding:0!important;margin:14px auto!important;
+}
+html body .adsx iframe,html body .adsx-slot iframe,html body [data-adsx-slot] iframe,
+html body .adsx img,html body .adsx-slot img{
+  width:auto!important;max-width:100%!important;height:auto!important;max-height:280px!important;min-height:0!important;
+  display:block!important;margin:0 auto!important;border:0!important;border-radius:12px!important;
+}
+html body .adsx:empty,html body .adsx-slot:empty{display:none!important;min-height:0!important}
