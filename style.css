@@ -190,29 +190,19 @@ img,video,iframe{max-width:100%}
   button,[role="button"],.btn,.chip,.tab,.more{min-height:44px}
 }
 
-/* ===== إعلانات: حاوية محدودة الارتفاع تمنع أي كريات ضخمة (طبقة العرض فقط) ===== */
-.adsx,.adsx-slot,[data-adsx-slot],[class*="ad-slot"],[class*="adslot"]{
-  position:relative!important;overflow:hidden!important;
-  max-height:100px!important;height:100px!important;min-height:0!important;
-  margin:10px auto!important;border-radius:12px!important;max-width:100%!important;
+/* ===== إعلانات (نسخة نهائية 18 ديسمبر): مقاس الشبكة زي ما هو، متمركز، بدون قص ===== */
+html body .adsx,html body .adsx-slot,html body [data-adsx-slot],html body [class*="ad-slot"],html body [class*="adslot"]{
+  display:block!important;width:auto!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:14px auto!important;padding:0!important;overflow:visible!important;
+  border-radius:14px;box-shadow:0 6px 18px rgba(15,42,29,.10);background:transparent;text-align:center;
 }
-.adsx iframe,.adsx-slot iframe,[class*="ad-slot"] iframe,[class*="adslot"] iframe{
-  height:100px!important;max-height:100px!important;width:100%!important;max-width:100%!important;display:block!important;border:0
+html body .adsx iframe,html body .adsx-slot iframe,html body [data-adsx-slot] iframe,html body [class*="ad-slot"] iframe,html body [class*="adslot"] iframe{
+  max-width:100%!important;border:0!important;border-radius:12px!important;display:block!important;margin:0 auto!important;
 }
-.adsx>*,.adsx-slot>*{max-height:100px!important;overflow:hidden!important}
-@media (max-width:640px){
-  .adsx,.adsx-slot,[data-adsx-slot],[class*="ad-slot"],[class*="adslot"]{max-height:90px!important;height:90px!important}
-  .adsx iframe,.adsx-slot iframe{height:90px!important;max-height:90px!important}
-}
-
-/* ===== إعلانات: حجم طبيعي بلا فراغات (الكونتينر على قد الكريات) ===== */
-html body .adsx,html body .adsx-slot,html body [data-adsx-slot]{
-  height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;
-  padding:0!important;margin:14px auto!important;
-}
-html body .adsx iframe,html body .adsx-slot iframe,html body [data-adsx-slot] iframe,
-html body .adsx img,html body .adsx-slot img{
-  width:auto!important;max-width:100%!important;height:auto!important;max-height:280px!important;min-height:0!important;
-  display:block!important;margin:0 auto!important;border:0!important;border-radius:12px!important;
-}
-html body .adsx:empty,html body .adsx-slot:empty{display:none!important;min-height:0!important}
+html body .adsx img,html body .adsx-slot img,html body [data-adsx-slot] img{max-width:100%!important;height:auto!important;display:block!important;margin:0 auto!important;border-radius:12px!important}
+html body .adsx:empty,html body .adsx-slot:empty,html body [data-adsx-slot]:empty{display:none!important}
+body:has([data-adsx-slot="end-of-main"]) > .adsx[data-adsx-slot="before-main"],
+body:has([data-adsx-slot="end-of-main"]) > .adsx-top{display:none!important}
+#app:has(> .adsx-top),.app:has(> .adsx-top){display:flex!important;flex-direction:column!important}
+#app > .adsx-top,.app > .adsx-top,#app > .adsx[data-adsx-slot="before-main"],.app > .adsx[data-adsx-slot="before-main"]{order:9!important}
